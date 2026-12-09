@@ -1,0 +1,81 @@
+blueprint:
+  name: Wake-up nudge if the room is still occupied after an alarm
+  description: >
+    Some time after a phone alarm goes off, checks a presence sensor in the
+    bedroom. If someone is still there, speaks a message on a speaker so they
+    get up. Only runs on the weekdays you pick. Needs a "next alarm" timestamp
+    sensor, for example from the Home Assistant Companion app.
+  domain: automation
+  input:
+    alarm_sensor:
+      name: Next alarm sensor
+      description: A timestamp sensor holding the phone's next alarm time.
+      selector:
+        entity:
+          domain: sensor
+          device_class: timestamp
+    presence_sensor:
+      name: Room presence sensor
+      selector:
+        entity:
+          domain: binary_sensor
+    speaker:
+      name: Speaker
+      selector:
+        entity:
+          domain: media_player
+    tts_engine:
+      name: Text-to-speech engine
+      selector:
+        entity:
+          domain: tts
+    message:
+      name: Message
+      default: "Good morning! Time to get up."
+      selector:
+        text:
+    delay_minutes:
+      name: Minutes after the alarm time
+      default: 10
+      selector:
+        number:
+          min: 1
+          max: 60
+          unit_of_measurement: minutes
+    weekdays:
+      name: Days it runs
+      default: [mon, tue, wed, thu, fri]
+      selector:
+        select:
+          multiple: true
+          options:
+            - { label: Monday, value: mon }
+            - { label: Tuesday, value: tue }
+            - { label: Wednesday, value: wed }
+            - { label: Thursday, value: thu }
+            - { label: Friday, value: fri }
+            - { label: Saturday, value: sat }
+            - { label: Sunday, value: sun }
+
+triggers:
+  - trigger: time
+    at: !input alarm_sensor
+
+conditions:
+  - condition: time
+    weekday: !input weekdays
+
+actions:
+  - delay:
+      minutes: !input delay_minutes
+  - condition: state
+    entity_id: !input presence_sensor
+    state: "on"
+  - action: tts.speak
+    target:
+      entity_id: !input tts_engine
+    data:
+      media_player_entity_id: !input speaker
+      message: !input message
+
+mode: single

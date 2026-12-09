@@ -16,6 +16,7 @@
 |---|---|---|
 | **Climate setback when a person leaves** (`away_climate_setback.yaml`) | person, thermostat, away temperature | Sets the thermostat to your away temperature when that person leaves |
 | **Turn off light N minutes after motion clears** (`motion_light_off.yaml`) | motion sensor, light target, delay | Turns lights off a chosen number of minutes after motion stops |
+| **Wake-up nudge after an alarm** (`alarm_wake_nudge.yaml`) | next alarm sensor, presence sensor, speaker, TTS engine, delay, days | Speaks a message if the room is still occupied some minutes after the alarm ([guide](../docs/alarm-wake-nudge.md)) |
 | **Notify when an entity reaches a state** (`notify_on_state.yaml`) | any entity, state, optional wait, notify service, message | One blueprint for door-left-open, device-offline, arrival alerts and similar |
 
 ---
